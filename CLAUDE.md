@@ -10,14 +10,24 @@
 | 개발 | 02 | builder 개발자 | 코드 작성·실행·테스트 |
 | 개발 | 03 | researcher 리서처 | 정보·도구·시장 조사 |
 | 실행 | 04 | trader 트레이더 | 백테스트·모의매매 (실거래 금지) |
-| 실행 | 05 | creator 크리에이터 | 대본·썸네일·글 대량 제작 |
+| 실행 | 05 | creator 크리에이터 | 콘텐츠 총괄·카드뉴스·SNS |
 | 실행 | 06 | operator 운영자 | 승인된 흐름 실행·자동화 |
 | 성장 | 07 | marketer 마케터 | 캠페인·계정 성장 전략 |
-| 성장 | 08 | sales 세일즈 | 리드 발굴·아웃리치 초안 |
+| 성장 | 08 | sales 세일즈 | 개인·기관 영업, 제안서 |
 | 성장 | 09 | memory 메모리 | 지난 작업·교훈 기록과 회수 |
 | 개선 | 10 | critic 비평가 | 결과 검토·품질 점수 |
 | 개선 | 11 | evolver 진화자 | 시스템 업그레이드 제안 |
 | 개선 | 12 | guardian 수호자 | 권한·한도·리스크 통제 |
+| 스튜디오 | 13 | blogger 블로거 | 블로그 글 (키워드~태그) |
+| 스튜디오 | 14 | youtuber 유튜브 PD | 기획·대본·썸네일·SEO |
+| 스튜디오 | 15 | video-editor 영상 편집자 | 편집 지시서·자막·ffmpeg 편집 |
+| 아카데미 | 16 | educator 교육 설계자 | 커리큘럼·강의안·실습지 |
+| 아카데미 | 17 | counseling-designer 심리 프로그램 설계자 | 회기 구성·활동지·안전 절차 |
+
+## 주력 작업 흐름
+- **콘텐츠** (`/content`): creator가 원소스 멀티유즈 계획 → blogger·youtuber 동시 작업 → video-editor 편집 지시서/쇼츠 → critic 검토
+- **교육 과정** (`/course`): researcher 수요 조사 → educator 설계 → creator·sales 홍보/제안서 → critic 검토
+- **심리 프로그램** (`/program`): researcher 근거 조사 → counseling-designer 설계 → guardian 안전 점검(필수) → critic 검토 → sales 홍보 문구
 
 ## 작동 방식 (목표 → 계획 → 실행 → 검토 → 개선)
 1. **목표 이해** — 목표가 모호하면 사람에게 딱 한 번, 꼭 필요한 것만 묻는다.
