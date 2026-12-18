@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>울트론 군단 지도</title>
+<meta name="claude:search" content="울트론 에이전트 군단 17개를 한 화면에 정리한 지도. 자주 쓰는 명령어 세 개의 흐름, 앞에서 일하는 팀과 뒤에서 돕는 팀으로 나눈 에이전트 카드, 상황별로 무엇을 부르면 되는지 찾는 표가 있다. 카드를 누르면 하는 일과 결과물 위치가 나온다. 베이지 바탕에 테라코타 포인트와 픽셀 로봇 그림.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe8df,#1b1816);--panel:light-dark(#fbf7f2,#262120);--ink:light-dark(#1f1a17,#f2ebe3);--soft:light-dark(#6b5f57,#b9ada3);--line:light-dark(#d9cdc1,#3b3330);--acc:light-dark(#b9572f,#e58a5f);--accbg:light-dark(#f6dccd,#3d2a21);--dark:light-dark(#231e1b,#0f0d0c);--dink:#f6efe8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.08;font-weight:900;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0}
+.lead{font-size:18px;color:var(--soft);max-width:34em}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.robot{background:var(--dark);border-radius:24px;padding:clamp(20px,4vw,40px);display:grid;place-items:center;position:relative;aspect-ratio:1/0.82}
+.robot svg{width:min(78%,340px);height:auto;image-rendering:pixelated}
+.robot b{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--dink);font-size:15px;font-weight:700}
+.robot b span{color:#f0a27a}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.stats div{font-size:15px;color:var(--soft)}
+.stats strong{display:block;font-size:34px;line-height:1.1;color:var(--ink);font-weight:900}
+.stats .a strong{color:var(--acc)}
+/* commands */
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.cmd{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.cmd code{display:inline-block;background:var(--dark);color:var(--dink);font:700 17px/1 ui-monospace,Menlo,monospace;padding:9px 12px;border-radius:10px}
+.cmd h3{margin:14px 0 4px;font-size:20px}
+.cmd .ex{color:var(--soft);font-size:15px;margin-bottom:14px}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.flow li{display:flex;gap:10px;align-items:center;font-size:15px}
+.flow i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:800;font-size:13px;display:grid;place-items:center}
+.flow .g i{background:var(--dark);color:#f0a27a}
+.flow span{color:var(--soft)}
+.copy{margin-left:8px;font:600 14px Pretendard,sans-serif;background:none;border:1px solid var(--line);color:var(--soft);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:36px}
+.copy:focus-visible,.agent:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* tiers */
+.tier{margin-top:26px}
+.tier header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
+.tier h3{margin:0;font-size:21px}
+.tier header p{color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.agent{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;min-height:76px}
+.agent:hover{border-color:var(--acc)}
+.agent[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:var(--dink)}
+.agent[aria-pressed=true] small{color:#cfc3b8}
+.num{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:900;display:grid;place-items:center;font-size:16px}
+.front .num{background:var(--acc);color:#fff}
+.agent strong{font-size:17px;line-height:1.2}
+.agent small{font-size:14px;color:var(--soft);line-height:1.3}
+.detail{margin-top:14px;background:var(--dark);color:var(--dink);border-radius:18px;padding:20px 22px;display:none}
+.detail.on{display:block}
+.detail h4{margin:0 0 2px;font-size:22px}
+.detail .id{color:#f0a27a;font:600 14px ui-monospace,Menlo,monospace}
+.detail dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 14px;margin:14px 0 0}
+.detail dt{color:#cfc3b8;font-size:14px;padding-top:2px}
+.detail dd{margin:0}
+/* finder */
+.finder{display:grid;gap:8px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row p{font-size:16px}
+.row .go{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.chip{all:unset;cursor:pointer;background:var(--accbg);color:var(--acc);font-weight:700;font-size:14px;border-radius:999px;padding:6px 12px;min-height:20px}
+.chip.c{background:var(--dark);color:var(--dink);font-family:ui-monospace,Menlo,monospace}
+.rules{background:var(--dark);color:var(--dink)}
+.rules ul{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.rules li{padding-left:18px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:#e58a5f}
+.rules .lead{color:#cfc3b8}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.robot{aspect-ratio:auto;padding-bottom:52px}.cmds{grid-template-columns:minmax(0,1fr)}.rules ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row .go{justify-content:flex-start}.detail dl{grid-template-columns:minmax(0,1fr)}.detail dt{padding:0}}
+</style>
+</head>
+<body>
+
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>에이전트는 17개,<br>직접 쓰는 명령어는 3개예요</h1>
+      <p class="lead">울트론에게 목표 하나만 주면 필요한 에이전트를 알아서 불러요. 콘텐츠면 <b>/content</b>, 강의면 <b>/course</b>, 심리 프로그램이면 <b>/program</b>. 나머지는 몰라도 돼요.</p>
+      <div class="stats">
+        <div class="a"><strong>7</strong>앞에서 일하는 팀</div>
+        <div><strong>5</strong>뒤에서 자동으로 돕는 팀</div>
+        <div><strong>5</strong>필요할 때만 부르는 팀</div>
+      </div>
+    </div>
+    <div class="robot">
+      <svg id="bot" viewBox="0 0 14 12" aria-label="픽셀 로봇 울트론"></svg>
+      <b>울트론 <span>· 총괄 지휘</span></b>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>명령어 3개면 끝</h2>
+    <p class="lead">각 명령어가 어떤 에이전트를 어떤 순서로 부르는지예요. 검은 동그라미는 울트론이 자동으로 거치는 점검 단계예요.</p>
+    <div class="cmds" id="cmds"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>군단 전체</h2>
+    <p class="lead">카드를 누르면 하는 일과 결과물이 저장되는 곳이 나와요.</p>
+    <div id="tiers"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>이럴 땐 이렇게</h2>
+    <p class="lead">하고 싶은 일을 찾아서 오른쪽에 있는 걸 입력하세요. 에이전트 이름을 누르면 설명으로 이동해요.</p>
+    <div class="finder" id="finder"></div>
+  </div>
+</section>
+
+<section class="band rules">
+  <div class="wrap">
+    <h2>울트론이 절대 혼자 하지 않는 것</h2>
+    <p class="lead">아래 일은 초안이나 준비까지만 하고, 사람이 직접 승인해야 진행돼요. 수호자(12)가 지켜요.</p>
+    <ul>
+      <li>블로그 발행, 유튜브 업로드, SNS 게시</li>
+      <li>메일·DM·영업 메시지 발송</li>
+      <li>결제, 광고비, 실제 매매</li>
+      <li>배포, 파일 삭제, 계정 설정 변경</li>
+      <li>심리 프로그램은 전문가 검토 후 사용, 실제 내담자 정보는 저장 안 함</li>
+      <li>한도는 ultron/limits.md에서 직접 정함</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+{
+const A=[
+ {n:5,id:'creator',k:'크리에이터',t:'front',s:'콘텐츠 총괄·카드뉴스·SNS',d:'주제 하나를 블로그·유튜브·쇼츠·카드뉴스·SNS로 나눠 계획하고, 카드뉴스와 SNS 캡션은 직접 써요.',w:'여러 채널에 같은 주제를 한 번에 내보낼 때',o:'ultron/outputs/content/'},
+ {n:13,id:'blogger',k:'블로거',t:'front',s:'블로그 글',d:'키워드, 제목 5안, 본문, 이미지 들어갈 자리, 태그 10개까지 만들어요. 네이버·티스토리·브런치용.',w:'블로그 글 한 편이 필요할 때',o:'ultron/outputs/blog/'},
+ {n:14,id:'youtuber',k:'유튜브 PD',t:'front',s:'기획·대본·썸네일',d:'롱폼·쇼츠 대본(화면·자막 지시 포함), 제목과 썸네일 문구 5안씩, 설명란·태그·고정 댓글을 만들어요.',w:'유튜브 영상을 찍기 전에',o:'ultron/outputs/youtube/'},
+ {n:15,id:'video-editor',k:'영상 편집자',t:'front',s:'편집 지시서·자막·컷 편집',d:'컷 리스트와 자막 파일(.srt)을 만들고, ffmpeg로 자르기·자막 입히기·세로 변환·쇼츠 추출을 해요. 원본은 건드리지 않아요.',w:'촬영본을 편집하거나 롱폼에서 쇼츠를 뽑을 때',o:'ultron/outputs/video/'},
+ {n:8,id:'sales',k:'세일즈',t:'front',s:'개인·기관 영업, 제안서',d:'고객 목록, 맞춤 영업 메시지 초안, 기관용 제안서, 상세페이지 문구, FAQ를 만들어요. 발송은 사람이 해요.',w:'강의·프로그램을 팔거나 기관에 제안할 때',o:'ultron/outputs/sales/'},
+ {n:16,id:'educator',k:'교육 설계자',t:'front',s:'커리큘럼·강의안·실습지',d:'학습 목표, 차시별 강의안(강사 멘트 예시 포함), 슬라이드 개요, 실습지, 퀴즈, 만족도 설문을 만들어요.',w:'강의·워크숍·온라인 코스를 만들 때',o:'ultron/outputs/education/'},
+ {n:17,id:'counseling-designer',k:'심리 프로그램 설계자',t:'front',s:'회기 구성·활동지·안전 절차',d:'회기별 활동, 워크시트, 사전·사후 측정 계획, 선별 기준과 위기 대응 절차를 설계해요. 상담이나 진단은 하지 않아요.',w:'집단·개인 심리 프로그램을 설계할 때 (전문가 검토용)',o:'ultron/outputs/programs/'},
+ {n:1,id:'architect',k:'설계자',t:'auto',s:'목표 쪼개기·계획',d:'목표를 작은 작업으로 나누고 누가 할지 정해요.',w:'울트론이 큰 목표를 받으면 가장 먼저 자동으로',o:'ultron/plans/'},
+ {n:3,id:'researcher',k:'리서처',t:'auto',s:'조사·출처 정리',d:'자료, 근거, 경쟁 콘텐츠, 시장 수요를 조사하고 모든 내용에 출처를 달아요.',w:'만들기 전에 사실 확인이 필요할 때',o:'ultron/outputs/research-*.md'},
+ {n:9,id:'memory',k:'메모리',t:'auto',s:'교훈 기록·회수',d:'잘된 방법과 실패한 방법을 기록해 두고 다음 작업 때 꺼내 줘요.',w:'작업 시작 전과 끝난 뒤 자동으로',o:'ultron/memory/'},
+ {n:10,id:'critic',k:'비평가',t:'auto',s:'검토·품질 점수',d:'결과물의 오류, 빠진 것, 과장된 표현을 찾고 10점 만점으로 점수를 매겨요.',w:'결과물이 사람에게 가기 전에 자동으로',o:'보고만 함'},
+ {n:12,id:'guardian',k:'수호자',t:'auto',s:'안전·승인·한도 점검',d:'발송·결제·배포·삭제와 심리 프로그램의 안전 절차를 점검해요. 기본 답은 "보류"예요.',w:'위험한 작업 앞에서 자동으로',o:'판정만 함'},
+ {n:7,id:'marketer',k:'마케터',t:'rare',s:'캠페인·계정 성장',d:'타깃, 채널, 주간 게시 캘린더, 성과 지표를 계획해요.',w:'채널을 키우는 전략이 필요할 때',o:'ultron/outputs/marketing-*.md'},
+ {n:6,id:'operator',k:'운영자',t:'rare',s:'반복 업무 자동화',d:'승인된 작업 흐름을 스크립트로 반복 실행하고 로그를 남겨요.',w:'매주 같은 일을 자동으로 돌리고 싶을 때',o:'ultron/outputs/ops-log.md'},
+ {n:2,id:'builder',k:'개발자',t:'rare',s:'코드·도구 만들기',d:'필요한 도구나 자동화 스크립트를 만들고 테스트해요.',w:'새 도구가 필요할 때',o:'저장소 안 코드'},
+ {n:11,id:'evolver',k:'진화자',t:'rare',s:'시스템 개선 제안',d:'기록을 분석해 에이전트 개선안을 제안해요. 반영은 승인 후에만.',w:'/ultron-evolve 를 입력했을 때',o:'ultron/proposals/'},
+ {n:4,id:'trader',k:'트레이더',t:'rare',s:'백테스트·모의매매',d:'매매 전략을 과거 데이터로 시험해요. 실제 주문은 하지 않아요.',w:'투자 전략을 연구할 때',o:'ultron/outputs/trading-*.md'}
+];
+const T=[
+ {t:'front',h:'앞에서 일하는 팀',p:'콘텐츠·영업·교육·심리 프로그램을 실제로 만들어요.'},
+ {t:'auto',h:'뒤에서 자동으로 돕는 팀',p:'부르지 않아도 울트론이 계획·조사·검토·안전 점검에 씁니다.'},
+ {t:'rare',h:'필요할 때만 부르는 팀',p:'지금 하시는 일에선 거의 안 써요. 쓰고 싶으면 이름으로 부르면 돼요.'}
+];
+const C=[
+ {c:'/content',h:'콘텐츠 한 번에',ex:'예: /content 직장인 번아웃 자가 점검법',f:[['g','메모리','지난 교훈 확인'],['','크리에이터','핵심 메시지·채널 계획'],['','블로거 + 유튜브 PD','동시에 작성'],['','영상 편집자','편집 지시서·자막·쇼츠'],['','크리에이터','카드뉴스·SNS 캡션'],['g','비평가','검토 후 전달']]},
+ {c:'/course',h:'강의·교육 과정',ex:'예: /course 50대를 위한 유튜브 시작하기 4주',f:[['g','리서처','수요·경쟁 과정 조사'],['','교육 설계자','커리큘럼·강의안·실습지'],['','크리에이터 + 세일즈','홍보·상세페이지·제안서'],['g','수호자','보장성 표현·저작권 점검'],['g','비평가','검토 후 전달']]},
+ {c:'/program',h:'심리 프로그램',ex:'예: /program 직장인 번아웃 8회기 집단',f:[['g','리서처','근거·참고문헌 조사'],['','심리 프로그램 설계자','회기·활동지·안전 절차'],['g','수호자','안전 점검 (필수)'],['g','비평가','검토'],['','세일즈','홍보 문구·기관 제안서']]}
+];
+const F=[
+ ['블로그 글 한 편만 필요해요','/content',['blogger']],
+ ['한 주제로 블로그·유튜브·SNS를 다 하고 싶어요','/content',['creator']],
+ ['유튜브 대본과 썸네일 문구가 필요해요','',['youtuber']],
+ ['찍은 영상을 자르고 자막을 넣고 싶어요','',['video-editor']],
+ ['긴 영상에서 쇼츠를 뽑고 싶어요','',['video-editor']],
+ ['강의나 워크숍을 만들고 싶어요','/course',['educator']],
+ ['심리 집단 프로그램을 설계하고 싶어요','/program',['counseling-designer']],
+ ['기관에 보낼 제안서가 필요해요','',['sales']],
+ ['상세페이지 문구나 영업 메시지가 필요해요','',['sales']],
+ ['채널을 어떻게 키울지 전략이 필요해요','',['marketer']],
+ ['뭘 써야 할지 모르겠어요','/ultron',[]]
+];
+const by=Object.fromEntries(A.map(a=>[a.id,a]));
+const pad=n=>String(n).padStart(2,'0');
+
+// robot
+const P=["....KKKKKK....","..KKKKKKKKKK..",".KKKKKKKKKKKK.",".KKOOOKKOOOKK.",".KKOOOKKOOOKK.",".KKKKKKKKKKKK.","..RRRRRRRRRR..",".RRKKKKKKKKRR.",".RRRRKKKKRRRR.",".RRRRRRRRRRRR.","..RRR....RRR..","..KKK....KKK.."];
+const col={K:'#3a312c',O:'#f6b08a',R:'#c9693f'};
+let r='';P.forEach((row,y)=>[...row].forEach((ch,x)=>{if(col[ch])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[ch]}"/>`}));
+r+='<rect x="6.5" y="-0.6" width="1" height="1.2" fill="#c9693f"/>';
+const bot=document.getElementById('bot');bot.setAttribute('viewBox','0 -1 14 13');bot.innerHTML=r;
+
+// commands
+document.getElementById('cmds').innerHTML=C.map(c=>`<article class="cmd"><code>${c.c}</code><button class="copy" data-c="${c.c} ">복사</button><h3>${c.h}</h3><p class="ex">${c.ex}</p><ol class="flow">${c.f.map((s,i)=>`<li class="${s[0]}"><i>${i+1}</i><div><b>${s[1]}</b> <span>${s[2]}</span></div></li>`).join('')}</ol></article>`).join('');
+
+// tiers
+document.getElementById('tiers').innerHTML=T.map(t=>`<div class="tier ${t.t}"><header><h3>${t.h}</h3><p>${t.p}</p></header><div class="grid">${A.filter(a=>a.t===t.t).map(a=>`<button class="agent" id="a-${a.id}" data-id="${a.id}" aria-pressed="false"><span class="num">${pad(a.n)}</span><strong>${a.k}</strong><small>${a.s}</small></button>`).join('')}</div><div class="detail" id="d-${t.t}" aria-live="polite"></div></div>`).join('');
+
+// finder
+document.getElementById('finder').innerHTML=F.map(f=>`<div class="row"><p>${f[0]}</p><div class="go">${f[1]?`<button class="chip c" data-c="${f[1]} ">${f[1]}</button>`:''}${f[2].map(id=>`<button class="chip" data-go="${id}">${pad(by[id].n)} ${by[id].k}</button>`).join('')}</div></div>`).join('');
+
+function show(id,scroll){
+  const a=by[id];
+  document.querySelectorAll('.agent').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false'));
+  document.querySelectorAll('.detail').forEach(d=>{d.classList.remove('on');d.innerHTML=''});
+  const d=document.getElementById('d-'+a.t);
+  d.innerHTML=`<h4>${pad(a.n)} ${a.k}</h4><div class="id">${a.id}</div><dl><dt>하는 일</dt><dd>${a.d}</dd><dt>언제</dt><dd>${a.w}</dd><dt>결과물</dt><dd>${a.o}</dd><dt>직접 부르기</dt><dd>“${a.id} 에이전트로 ~ 해 줘”</dd></dl>`;
+  d.classList.add('on');
+  if(scroll)document.getElementById('a-'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+}
+document.addEventListener('click',async e=>{
+  const ag=e.target.closest('.agent');if(ag){show(ag.dataset.id,false);return}
+  const go=e.target.closest('[data-go]');if(go){show(go.dataset.go,true);return}
+  const cp=e.target.closest('[data-c]');
+  if(cp){try{await navigator.clipboard.writeText(cp.dataset.c);const t=cp.textContent;cp.textContent='복사됨';setTimeout(()=>cp.textContent=t,1200)}catch(_){}}
+});
+show('creator',false);
+}
+</script>
+</body>
+</html>
