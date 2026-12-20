@@ -448,8 +448,8 @@ async function step(s,goal,outs){
       s.st='done';s.t1=Date.now();outs[s.k]=s;log(nm+' 완료 ('+s.text.length.toLocaleString('ko-KR')+'자)');drawSteps();if(run.steps[cur]===s)show(cur);save();return true;
     }catch(e){
       if(isAbort(e)){s.st='fail';s.err='멈추기를 누름';log(nm+' 멈춤: 멈추기를 누름');throw e}
-      if(e?.code==='not_granted'||tryN>=3){s.st='fail';s.err=why(e);log(nm+' 실패: '+s.err);drawSteps();save();return false}
-      const ms=e?.code==='rate_limited'?30000:5000;
+      if(e?.code==='not_granted'||tryN>=4){s.st='fail';s.err=why(e);log(nm+' 실패: '+s.err);drawSteps();save();return false}
+      const ms=(e?.code==='rate_limited'?[30000,60000,90000]:[5000,15000,30000])[tryN-1]||30000;
       s.st='retry';log(nm+' 오류('+why(e)+') → '+ms/1000+'초 뒤 다시 시도');msg(nm+': '+why(e)+'. '+ms/1000+'초 뒤 다시 시도할게요.');drawSteps();
       await wait(ms,ctl.signal);
     }
@@ -458,7 +458,8 @@ async function step(s,goal,outs){
 function busyShown(){const s=run.steps[cur];return s&&s.st==='run'}
 async function save(){
   if(!db||!run)return;
-  try{await db.doc('runs/'+run.id).set({cmd:run.cmd,goal:run.goal,at:run.at,status:run.status,end:run.end||null,plan:run.plan||null,log:(run.log||[]).slice(-80),steps:run.steps.map(s=>({k:s.k,a:s.a,t:s.t,st:s.st==='run'||s.st==='retry'?'fail':(s.st||'wait'),err:s.err||'',t0:s.t0||null,t1:s.t1||null,text:cut(s.text,40000),src:s.src||[]}))})}catch(e){msg('기록 저장은 실패했어요: '+(e.message||e))}
+  if(!run.id)run.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{await db.doc('runs/'+run.id).set({id:run.id,cmd:run.cmd,goal:run.goal,at:run.at,status:run.status,end:run.end||null,plan:run.plan||null,log:(run.log||[]).slice(-80),steps:run.steps.map(s=>({k:s.k,a:s.a,t:s.t,st:s.st==='run'||s.st==='retry'?'fail':(s.st||'wait'),err:s.err||'',t0:s.t0||null,t1:s.t1||null,text:cut(s.text,40000),src:s.src||[]}))})}catch(e){msg('기록 저장은 실패했어요: '+(e.message||e))}
 }
 // 명령마다 단계 정의(프롬프트 만드는 함수 포함)를 다시 만든다. 이어서 실행할 때도 쓴다.
 function defs(cmd,plan){
@@ -539,7 +540,7 @@ function loadRun(d){run={...d,log:[...(d.log||[])],steps:(d.steps||[]).map(s=>({
   try{db=await claude.use('db')}catch(_){}
   if(!db)return;
   try{db.collection('runs').orderBy('at','desc').limit(20).onSnapshot(q=>{
-    const docs=q.docs.map(d=>d.data());$('hist').hidden=!docs.length;
+    const docs=q.docs.map(d=>({...d.data(),id:d.id}));$('hist').hidden=!docs.length;
     const ul=$('hlist');ul.textContent='';
     docs.forEach(d=>{const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('small');
       t.textContent=String(d.goal||'');s.textContent=String(d.cmd||'')+' · '+new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
