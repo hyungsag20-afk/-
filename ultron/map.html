@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>울트론 군단 지도</title>
+<meta name="claude:search" content="울트론 에이전트 군단 17개를 한 화면에 정리한 지도이자 명령 콘솔. 명령과 목표를 입력하면 에이전트들이 차례로 콘텐츠·강의·심리 프로그램 초안을 만들어 진행 상황과 결과를 보여 준다. 명령어 세 개의 흐름, 앞에서 일하는 팀과 뒤에서 돕는 팀으로 나눈 에이전트 카드, 상황별로 무엇을 부르면 되는지 찾는 표가 있다. 카드를 누르면 하는 일과 결과물 위치가 나온다. 베이지 바탕에 테라코타 포인트와 픽셀 로봇 그림.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe8df,#1b1816);--panel:light-dark(#fbf7f2,#262120);--ink:light-dark(#1f1a17,#f2ebe3);--soft:light-dark(#6b5f57,#b9ada3);--line:light-dark(#d9cdc1,#3b3330);--acc:light-dark(#b9572f,#e58a5f);--accbg:light-dark(#f6dccd,#3d2a21);--dark:light-dark(#231e1b,#0f0d0c);--dink:#f6efe8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.08;font-weight:900;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0}
+.lead{font-size:18px;color:var(--soft);max-width:34em}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.robot{background:var(--dark);border-radius:24px;padding:clamp(20px,4vw,40px);display:grid;place-items:center;position:relative;aspect-ratio:1/0.82}
+.robot svg{width:min(78%,340px);height:auto;image-rendering:pixelated}
+.robot b{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--dink);font-size:15px;font-weight:700}
+.robot b span{color:#f0a27a}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.stats div{font-size:15px;color:var(--soft)}
+.stats strong{display:block;font-size:34px;line-height:1.1;color:var(--ink);font-weight:900}
+.stats .a strong{color:var(--acc)}
+/* commands */
+.cmds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.cmd{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.cmd code{display:inline-block;background:var(--dark);color:var(--dink);font:700 17px/1 ui-monospace,Menlo,monospace;padding:9px 12px;border-radius:10px}
+.cmd h3{margin:14px 0 4px;font-size:20px}
+.cmd .ex{color:var(--soft);font-size:15px;margin-bottom:14px}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.flow li{display:flex;gap:10px;align-items:center;font-size:15px}
+.flow i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:800;font-size:13px;display:grid;place-items:center}
+.flow .g i{background:var(--dark);color:#f0a27a}
+.flow span{color:var(--soft)}
+.copy{margin-left:8px;font:600 14px Pretendard,sans-serif;background:none;border:1px solid var(--line);color:var(--soft);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:36px}
+.copy:focus-visible,.agent:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* tiers */
+.tier{margin-top:26px}
+.tier header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
+.tier h3{margin:0;font-size:21px}
+.tier header p{color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.agent{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;align-items:center;min-height:76px}
+.agent:hover{border-color:var(--acc)}
+.agent[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:var(--dink)}
+.agent[aria-pressed=true] small{color:#cfc3b8}
+.num{grid-row:span 2;width:44px;height:44px;border-radius:12px;background:var(--accbg);color:var(--acc);font-weight:900;display:grid;place-items:center;font-size:16px}
+.front .num{background:var(--acc);color:#fff}
+.agent strong{font-size:17px;line-height:1.2}
+.agent small{font-size:14px;color:var(--soft);line-height:1.3}
+.detail{margin-top:14px;background:var(--dark);color:var(--dink);border-radius:18px;padding:20px 22px;display:none}
+.detail.on{display:block}
+.detail h4{margin:0 0 2px;font-size:22px}
+.detail .id{color:#f0a27a;font:600 14px ui-monospace,Menlo,monospace}
+.detail dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 14px;margin:14px 0 0}
+.detail dt{color:#cfc3b8;font-size:14px;padding-top:2px}
+.detail dd{margin:0}
+/* finder */
+.finder{display:grid;gap:8px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row p{font-size:16px}
+.row .go{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.chip{all:unset;cursor:pointer;background:var(--accbg);color:var(--acc);font-weight:700;font-size:14px;border-radius:999px;padding:6px 12px;min-height:20px}
+.chip.c{background:var(--dark);color:var(--dink);font-family:ui-monospace,Menlo,monospace}
+.rules{background:var(--dark);color:var(--dink)}
+.rules ul{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px}
+.rules li{padding-left:18px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:#e58a5f}
+.rules .lead{color:#cfc3b8}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.robot{aspect-ratio:auto;padding-bottom:52px}.cmds{grid-template-columns:minmax(0,1fr)}.rules ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}.row .go{justify-content:flex-start}.detail dl{grid-template-columns:minmax(0,1fr)}.detail dt{padding:0}}
+/* live status */
+.live{position:sticky;top:0;z-index:20;background:#e58a5f;color:#1b1512;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.live[hidden]{display:none}
+.live .dot{width:10px;height:10px;border-radius:50%;background:#1b1512;flex:none}
+.live.on .dot{animation:blink 1s infinite alternate}
+@keyframes blink{to{opacity:.25}}
+.live b{font-weight:800}
+.live .who{flex:1 1 220px}
+.live .bar{flex:1 1 140px;height:8px;background:rgba(27,21,18,.2);border-radius:99px;overflow:hidden;max-width:260px}
+.live .bar i{display:block;height:100%;background:#1b1512;width:0;transition:width .4s}
+.live button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;min-height:32px;display:flex;align-items:center}
+.agent .st{grid-column:2;font-style:normal;font-size:13px;font-weight:700;color:var(--acc);min-height:0}
+.agent .st:empty{display:none}
+.agent[data-state=run]{border:2px solid var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.agent[data-state=run] .num{animation:pulse2 1s infinite alternate}
+@keyframes pulse2{to{opacity:.45}}
+.agent[data-state=wait] .st{color:var(--soft)}
+.agent[data-state=done] .st{color:light-dark(#2f7a3d,#7fcf8c)}
+.agent[data-state=fail] .st{color:#c0392b}
+.agent[aria-pressed=true] .st{color:#f6b08a}
+.log{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #4a403b;font-size:13px;color:#cfc3b8;display:grid;gap:3px;max-height:180px;overflow:auto}
+.log time{color:#f6b08a;font-family:ui-monospace,Menlo,monospace;margin-right:6px}
+@media (prefers-reduced-motion:reduce){.live.on .dot,.agent[data-state=run] .num{animation:none}}
+/* console */
+.con{background:var(--dark);color:var(--dink)}
+.con h2{color:var(--dink)}
+.con .lead{color:#cfc3b8}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.mode{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid #4a403b;border-radius:12px;padding:10px 14px;min-height:44px;display:flex;flex-direction:column;justify-content:center;line-height:1.2}
+.mode b{font:700 16px ui-monospace,Menlo,monospace}
+.mode small{font-size:13px;color:#cfc3b8;margin-top:2px}
+.mode[aria-pressed=true]{background:#e58a5f;border-color:#e58a5f;color:#1b1512}
+.mode[aria-pressed=true] small{color:#3a2418}
+.mode:focus-visible,.con button:focus-visible,.con select:focus-visible,.con textarea:focus-visible{outline:3px solid #f6b08a;outline-offset:2px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.ask .in{display:grid;gap:8px}
+.con textarea,.con select{width:100%;font:16px/1.5 Pretendard,system-ui,sans-serif;background:#2e2723;color:var(--dink);border:1px solid #4a403b;border-radius:12px;padding:12px 14px}
+.con textarea{min-height:92px;resize:vertical}
+.con select{min-height:44px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.go-btn{font:800 17px Pretendard,sans-serif;background:#e58a5f;color:#1b1512;border:0;border-radius:12px;padding:0 22px;min-height:56px;cursor:pointer}
+.go-btn:disabled{opacity:.5;cursor:default}
+.ghost{font:600 15px Pretendard,sans-serif;background:none;color:#cfc3b8;border:1px solid #4a403b;border-radius:12px;padding:0 14px;min-height:44px;cursor:pointer}
+.ghost[hidden]{display:none}
+.work{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:14px;margin-top:16px}
+.term{background:#2e2723;border-radius:14px;padding:16px;font-size:15px}
+.term .g{font-family:ui-monospace,Menlo,monospace;color:#f6b08a;font-size:14px;margin-bottom:10px;overflow-wrap:anywhere}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border-radius:10px;min-height:44px}
+.steps button[aria-current=true]{background:#3d332e}
+.box{width:20px;height:20px;border-radius:5px;border:2px solid #6b5d55;display:grid;place-items:center;font-size:13px;font-weight:900}
+.done .box{background:#e58a5f;border-color:#e58a5f;color:#1b1512}
+.run .box{border-color:#f6b08a;animation:pulse 1s infinite alternate}
+.retry .box{border-color:#f0c040;background:#5a4a1a}
+.fail .box{background:#c0392b;border-color:#c0392b;color:#fff}
+@keyframes pulse{to{background:#6b4433}}
+@media (prefers-reduced-motion:reduce){.run .box{animation:none;background:#6b4433}}
+.steps b{font-size:15px;display:block}
+.steps small{font-size:13px;color:#cfc3b8}
+.out{background:var(--panel);color:var(--ink);border-radius:14px;padding:18px 20px;min-height:320px;display:flex;flex-direction:column}
+.out header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.out header b{font-size:18px}
+.out header div{display:flex;gap:6px;flex-wrap:wrap}
+.out .copy{margin:0}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.65;flex:1;max-height:70vh;overflow:auto}
+.txt:empty::before{content:attr(data-empty);color:var(--soft)}
+.src{margin-top:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.src a{color:var(--acc)}
+.msg{margin-top:10px;font-size:14px;color:#f6b08a;min-height:1.4em}
+.hist{margin-top:18px}
+.hist h3{font-size:17px;margin:0 0 8px;color:var(--dink)}
+.hist ul{list-style:none;margin:0;padding:0;display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.hist li button{all:unset;box-sizing:border-box;cursor:pointer;background:#2e2723;border-radius:12px;padding:10px 14px;width:230px;min-height:44px;display:block}
+.hist li b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist li small{font-size:13px;color:#cfc3b8}
+.con .note{color:#cfc3b8}
+@media(max-width:760px){.ask{grid-template-columns:minmax(0,1fr)}.btns{flex-direction:row}.go-btn{flex:1}.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="live" id="live" hidden><span class="dot"></span><span class="who" id="lwho"></span><span id="lstep"></span><span class="bar"><i id="lbar"></i></span><span id="ltime"></span><button id="lgo">결과 보기</button></div>
+
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>에이전트는 17개,<br>직접 쓰는 명령어는 3개예요</h1>
+      <p class="lead">바로 아래에서 명령을 내리면 필요한 에이전트를 울트론이 알아서 불러요. 콘텐츠면 <b>/content</b>, 강의면 <b>/course</b>, 심리 프로그램이면 <b>/program</b>. 나머지는 몰라도 돼요.</p>
+      <div class="stats">
+        <div class="a"><strong>7</strong>앞에서 일하는 팀</div>
+        <div><strong>5</strong>뒤에서 자동으로 돕는 팀</div>
+        <div><strong>5</strong>필요할 때만 부르는 팀</div>
+      </div>
+    </div>
+    <div class="robot">
+      <svg id="bot" viewBox="0 0 14 12" aria-label="픽셀 로봇 울트론"></svg>
+      <b>울트론 <span>· 총괄 지휘</span></b>
+    </div>
+  </div>
+</section>
+
+<section class="band con" id="console">
+  <div class="wrap">
+    <h2>울트론에게 명령하기</h2>
+    <p class="lead">명령을 고르고 목표를 적은 뒤 실행을 누르세요. 에이전트들이 한 명씩 차례로 일하고, 왼쪽에서 단계를 누르면 그 에이전트의 결과가 보여요. 오류가 나면 알아서 다시 시도하고, 멈춘 명령은 "이어서 실행"으로 남은 단계만 계속할 수 있어요.</p>
+    <div class="modes" id="modes" role="group" aria-label="명령 고르기"></div>
+    <div class="ask">
+      <div class="in">
+        <select id="agentSel" hidden aria-label="에이전트 고르기"></select>
+        <textarea id="goal" aria-label="목표"></textarea>
+      </div>
+      <div class="btns">
+        <button class="go-btn" id="run">실행</button>
+        <button class="ghost" id="stop" hidden>멈추기</button>
+        <button class="ghost" id="resume" hidden>이어서 실행</button>
+      </div>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="work">
+      <div class="term">
+        <div class="g" id="tgoal">&gt; 목표를 기다리는 중</div>
+        <ol class="steps" id="steps"></ol>
+        <ul class="log" id="log" hidden aria-label="활동 기록"></ul>
+      </div>
+      <div class="out">
+        <header><b id="otitle">결과</b><div><button class="copy" id="cpOne">이 결과 복사</button><button class="copy" id="cpAll">최종본 복사</button></div></header>
+        <div class="txt" id="otext" data-empty="실행하면 여기에 결과가 나와요."></div>
+        <div class="src" id="osrc"></div>
+      </div>
+    </div>
+    <p class="note">결과는 모두 초안이에요. 발행·발송·업로드는 직접 하세요. 심리 프로그램은 자격을 갖춘 전문가 검토 후 사용하세요. 실행 기록은 이 페이지에 저장돼서, Claude Code에서 "콘솔 결과를 저장소에 넣어 줘"라고 하면 가져올 수 있어요.</p>
+    <div class="hist" id="hist" hidden><h3>지난 명령</h3><ul id="hlist"></ul></div>
+  </div>
+</section>
+
+<section class="band" >
+  <div class="wrap">
+    <h2>명령어 3개면 끝</h2>
+    <p class="lead">각 명령어가 어떤 에이전트를 어떤 순서로 부르는지예요. 검은 동그라미는 울트론이 자동으로 거치는 점검 단계예요. 모든 명령은 마지막에 비평가 지적을 반영해 결과물을 한 번 더 고쳐요.</p>
+    <div class="cmds" id="cmds"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>군단 전체</h2>
+    <p class="lead">카드를 누르면 하는 일과 결과물이 저장되는 곳이 나와요. 명령을 실행하면 지금 일하는 에이전트에 테두리와 "작업 중" 표시가 생겨요.</p>
+    <div id="tiers"></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>이럴 땐 이렇게</h2>
+    <p class="lead">하고 싶은 일을 찾아 "여기서 실행"을 누르면 위 명령 창으로 이동해요. 에이전트 이름을 누르면 설명이 나와요.</p>
+    <div class="finder" id="finder"></div>
+  </div>
+</section>
+
+<section class="band rules">
+  <div class="wrap">
+    <h2>울트론이 절대 혼자 하지 않는 것</h2>
+    <p class="lead">아래 일은 초안이나 준비까지만 하고, 사람이 직접 승인해야 진행돼요. 수호자(12)가 지켜요.</p>
+    <ul>
+      <li>블로그 발행, 유튜브 업로드, SNS 게시</li>
+      <li>메일·DM·영업 메시지 발송</li>
+      <li>결제, 광고비, 실제 매매</li>
+      <li>배포, 파일 삭제, 계정 설정 변경</li>
+      <li>심리 프로그램은 전문가 검토 후 사용, 실제 내담자 정보는 저장 안 함</li>
+      <li>한도는 ultron/limits.md에서 직접 정함</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+{
+const A=[
+ {n:5,id:'creator',k:'크리에이터',t:'front',s:'콘텐츠 총괄·카드뉴스·SNS',d:'주제 하나를 블로그·유튜브·쇼츠·카드뉴스·SNS로 나눠 계획하고, 카드뉴스와 SNS 캡션은 직접 써요.',w:'여러 채널에 같은 주제를 한 번에 내보낼 때',o:'ultron/outputs/content/'},
+ {n:13,id:'blogger',k:'블로거',t:'front',s:'블로그 글',d:'키워드, 제목 5안, 본문, 이미지 들어갈 자리, 태그 10개까지 만들어요. 네이버·티스토리·브런치용.',w:'블로그 글 한 편이 필요할 때',o:'ultron/outputs/blog/'},
+ {n:14,id:'youtuber',k:'유튜브 PD',t:'front',s:'기획·대본·썸네일',d:'롱폼·쇼츠 대본(화면·자막 지시 포함), 제목과 썸네일 문구 5안씩, 설명란·태그·고정 댓글을 만들어요.',w:'유튜브 영상을 찍기 전에',o:'ultron/outputs/youtube/'},
+ {n:15,id:'video-editor',k:'영상 편집자',t:'front',s:'편집 지시서·자막·컷 편집',d:'컷 리스트와 자막 파일(.srt)을 만들고, ffmpeg로 자르기·자막 입히기·세로 변환·쇼츠 추출을 해요. 원본은 건드리지 않아요.',w:'촬영본을 편집하거나 롱폼에서 쇼츠를 뽑을 때',o:'ultron/outputs/video/'},
+ {n:8,id:'sales',k:'세일즈',t:'front',s:'개인·기관 영업, 제안서',d:'고객 목록, 맞춤 영업 메시지 초안, 기관용 제안서, 상세페이지 문구, FAQ를 만들어요. 발송은 사람이 해요.',w:'강의·프로그램을 팔거나 기관에 제안할 때',o:'ultron/outputs/sales/'},
+ {n:16,id:'educator',k:'교육 설계자',t:'front',s:'커리큘럼·강의안·실습지',d:'학습 목표, 차시별 강의안(강사 멘트 예시 포함), 슬라이드 개요, 실습지, 퀴즈, 만족도 설문을 만들어요.',w:'강의·워크숍·온라인 코스를 만들 때',o:'ultron/outputs/education/'},
+ {n:17,id:'counseling-designer',k:'심리 프로그램 설계자',t:'front',s:'회기 구성·활동지·안전 절차',d:'회기별 활동, 워크시트, 사전·사후 측정 계획, 선별 기준과 위기 대응 절차를 설계해요. 상담이나 진단은 하지 않아요.',w:'집단·개인 심리 프로그램을 설계할 때 (전문가 검토용)',o:'ultron/outputs/programs/'},
+ {n:1,id:'architect',k:'설계자',t:'auto',s:'목표 쪼개기·계획',d:'목표를 작은 작업으로 나누고 누가 할지 정해요.',w:'울트론이 큰 목표를 받으면 가장 먼저 자동으로',o:'ultron/plans/'},
+ {n:3,id:'researcher',k:'리서처',t:'auto',s:'조사·출처 정리',d:'자료, 근거, 경쟁 콘텐츠, 시장 수요를 조사하고 모든 내용에 출처를 달아요.',w:'만들기 전에 사실 확인이 필요할 때',o:'ultron/outputs/research-*.md'},
+ {n:9,id:'memory',k:'메모리',t:'auto',s:'교훈 기록·회수',d:'잘된 방법과 실패한 방법을 기록해 두고 다음 작업 때 꺼내 줘요.',w:'작업 시작 전과 끝난 뒤 자동으로',o:'ultron/memory/'},
+ {n:10,id:'critic',k:'비평가',t:'auto',s:'검토·품질 점수',d:'결과물의 오류, 빠진 것, 과장된 표현을 찾고 10점 만점으로 점수를 매겨요.',w:'결과물이 사람에게 가기 전에 자동으로',o:'보고만 함'},
+ {n:12,id:'guardian',k:'수호자',t:'auto',s:'안전·승인·한도 점검',d:'발송·결제·배포·삭제와 심리 프로그램의 안전 절차를 점검해요. 기본 답은 "보류"예요.',w:'위험한 작업 앞에서 자동으로',o:'판정만 함'},
+ {n:7,id:'marketer',k:'마케터',t:'rare',s:'캠페인·계정 성장',d:'타깃, 채널, 주간 게시 캘린더, 성과 지표를 계획해요.',w:'채널을 키우는 전략이 필요할 때',o:'ultron/outputs/marketing-*.md'},
+ {n:6,id:'operator',k:'운영자',t:'rare',s:'반복 업무 자동화',d:'승인된 작업 흐름을 스크립트로 반복 실행하고 로그를 남겨요.',w:'매주 같은 일을 자동으로 돌리고 싶을 때',o:'ultron/outputs/ops-log.md'},
+ {n:2,id:'builder',k:'개발자',t:'rare',s:'코드·도구 만들기',d:'필요한 도구나 자동화 스크립트를 만들고 테스트해요.',w:'새 도구가 필요할 때',o:'저장소 안 코드'},
+ {n:11,id:'evolver',k:'진화자',t:'rare',s:'시스템 개선 제안',d:'기록을 분석해 에이전트 개선안을 제안해요. 반영은 승인 후에만.',w:'/ultron-evolve 를 입력했을 때',o:'ultron/proposals/'},
+ {n:4,id:'trader',k:'트레이더',t:'rare',s:'백테스트·모의매매',d:'매매 전략을 과거 데이터로 시험해요. 실제 주문은 하지 않아요.',w:'투자 전략을 연구할 때',o:'ultron/outputs/trading-*.md'}
+];
+const T=[
+ {t:'front',h:'앞에서 일하는 팀',p:'콘텐츠·영업·교육·심리 프로그램을 실제로 만들어요.'},
+ {t:'auto',h:'뒤에서 자동으로 돕는 팀',p:'부르지 않아도 울트론이 계획·조사·검토·안전 점검에 씁니다.'},
+ {t:'rare',h:'필요할 때만 부르는 팀',p:'지금 하시는 일에선 거의 안 써요. 쓰고 싶으면 이름으로 부르면 돼요.'}
+];
+const C=[
+ {c:'/content',h:'콘텐츠 한 번에',ex:'예: /content 직장인 번아웃 자가 점검법',f:[['g','메모리','지난 교훈 확인'],['','크리에이터','핵심 메시지·채널 계획'],['','블로거 → 유튜브 PD','차례로 작성'],['','영상 편집자','편집 지시서·자막·쇼츠'],['','크리에이터','카드뉴스·SNS 캡션'],['g','비평가','검토'],['','각 담당','지적 반영해 최종 수정']]},
+ {c:'/course',h:'강의·교육 과정',ex:'예: /course 50대를 위한 유튜브 시작하기 4주',f:[['g','리서처','수요·경쟁 과정 조사'],['','교육 설계자','커리큘럼·강의안·실습지'],['','크리에이터 → 세일즈','홍보·상세페이지·제안서'],['g','수호자','보장성 표현·저작권 점검'],['g','비평가','검토'],['','각 담당','지적 반영해 최종 수정']]},
+ {c:'/program',h:'심리 프로그램',ex:'예: /program 직장인 번아웃 8회기 집단',f:[['g','리서처','근거·참고문헌 조사'],['','심리 프로그램 설계자','회기·활동지·안전 절차'],['g','수호자','안전 점검 (필수)'],['','세일즈','홍보 문구·기관 제안서'],['g','비평가','검토'],['','각 담당','지적 반영해 최종 수정']]}
+];
+const F=[
+ ['블로그 글 한 편만 필요해요','/content',['blogger']],
+ ['한 주제로 블로그·유튜브·SNS를 다 하고 싶어요','/content',['creator']],
+ ['유튜브 대본과 썸네일 문구가 필요해요','',['youtuber']],
+ ['찍은 영상을 자르고 자막을 넣고 싶어요','',['video-editor']],
+ ['긴 영상에서 쇼츠를 뽑고 싶어요','',['video-editor']],
+ ['강의나 워크숍을 만들고 싶어요','/course',['educator']],
+ ['심리 집단 프로그램을 설계하고 싶어요','/program',['counseling-designer']],
+ ['기관에 보낼 제안서가 필요해요','',['sales']],
+ ['상세페이지 문구나 영업 메시지가 필요해요','',['sales']],
+ ['채널을 어떻게 키울지 전략이 필요해요','',['marketer']],
+ ['뭘 써야 할지 모르겠어요','/ultron',[]]
+];
+const by=Object.fromEntries(A.map(a=>[a.id,a]));
+const pad=n=>String(n).padStart(2,'0');
+
+// robot
+const P=["....KKKKKK....","..KKKKKKKKKK..",".KKKKKKKKKKKK.",".KKOOOKKOOOKK.",".KKOOOKKOOOKK.",".KKKKKKKKKKKK.","..RRRRRRRRRR..",".RRKKKKKKKKRR.",".RRRRKKKKRRRR.",".RRRRRRRRRRRR.","..RRR....RRR..","..KKK....KKK.."];
+const col={K:'#3a312c',O:'#f6b08a',R:'#c9693f'};
+let r='';P.forEach((row,y)=>[...row].forEach((ch,x)=>{if(col[ch])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[ch]}"/>`}));
+r+='<rect x="6.5" y="-0.6" width="1" height="1.2" fill="#c9693f"/>';
+const bot=document.getElementById('bot');bot.setAttribute('viewBox','0 -1 14 13');bot.innerHTML=r;
+
+// commands
+document.getElementById('cmds').innerHTML=C.map(c=>`<article class="cmd"><code>${c.c}</code><button class="copy" data-c="${c.c} ">복사</button><h3>${c.h}</h3><p class="ex">${c.ex}</p><ol class="flow">${c.f.map((s,i)=>`<li class="${s[0]}"><i>${i+1}</i><div><b>${s[1]}</b> <span>${s[2]}</span></div></li>`).join('')}</ol></article>`).join('');
+
+// tiers
+document.getElementById('tiers').innerHTML=T.map(t=>`<div class="tier ${t.t}"><header><h3>${t.h}</h3><p>${t.p}</p></header><div class="grid">${A.filter(a=>a.t===t.t).map(a=>`<button class="agent" id="a-${a.id}" data-id="${a.id}" aria-pressed="false"><span class="num">${pad(a.n)}</span><strong>${a.k}</strong><small>${a.s}</small><em class="st"></em></button>`).join('')}</div><div class="detail" id="d-${t.t}" aria-live="polite"></div></div>`).join('');
+
+// finder
+document.getElementById('finder').innerHTML=F.map(f=>`<div class="row"><p>${f[0]}</p><div class="go">${f[1]?`<button class="chip c" data-c="${f[1]} ">${f[1]}</button>`:''}${f[2].map(id=>`<button class="chip" data-go="${id}">${pad(by[id].n)} ${by[id].k}</button>`).join('')}</div></div>`).join('');
+
+function show(id,scroll){
+  const a=by[id];
+  document.querySelectorAll('.agent').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id?'true':'false'));
+  document.querySelectorAll('.detail').forEach(d=>{d.classList.remove('on');d.innerHTML=''});
+  const d=document.getElementById('d-'+a.t);
+  d.innerHTML=`<h4>${pad(a.n)} ${a.k}</h4><div class="id">${a.id}</div><dl><dt>하는 일</dt><dd>${a.d}</dd><dt>언제</dt><dd>${a.w}</dd><dt>결과물</dt><dd>${a.o}</dd><dt>직접 부르기</dt><dd>“${a.id} 에이전트로 ~ 해 줘”</dd></dl>`;
+  d.classList.add('on');
+  if(scroll)document.getElementById('a-'+id).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+}
+document.addEventListener('click',async e=>{
+  const ag=e.target.closest('.agent');if(ag){show(ag.dataset.id,false);return}
+  const go=e.target.closest('[data-go]');if(go){show(go.dataset.go,true);return}
+  const cp=e.target.closest('[data-c]');
+  if(cp){try{await navigator.clipboard.writeText(cp.dataset.c);const t=cp.textContent;cp.textContent='복사됨';setTimeout(()=>cp.textContent=t,1200)}catch(_){}}
+});
+show('creator',false);
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const BASE='한국어로, 사람이 직접 쓴 것처럼 자연스럽게 쓴다. "알아보겠습니다", "결론적으로" 같은 AI 티 나는 표현과 번역투는 피한다. 마크다운 제목(#)과 목록을 써도 된다. 근거 없는 통계·효과·수익 보장 표현은 쓰지 않는다. 앞에 인사말이나 설명 없이 결과물만 쓴다.';
+const R={
+ architect:'너는 울트론 군단의 설계자다. 목표를 작은 작업으로 쪼개고 담당 에이전트를 정한다.',
+ researcher:'너는 울트론 군단의 리서처다. 주제에 대한 근거, 수요, 경쟁 사례를 조사해 핵심만 정리한다. 모든 주장에 출처를 붙이고, 출처가 없으면 "추정"이라고 쓴다. 마지막에 다음 단계에 쓸 핵심 5줄 요약.',
+ creator:'너는 울트론 군단의 크리에이터(콘텐츠 총괄)다.',
+ blogger:'너는 울트론 군단의 블로거다. 네이버 블로그용 글을 쓴다: 메인 키워드 1개와 보조 키워드 3~5개, 제목 5안(키워드 앞쪽, 과장 금지), 본문 1,500~2,500자(도입 공감 → 소제목 3~6개 → 정리 → 행동 유도), 본문 중간에 [이미지: 설명] 3~6곳, 태그 10개, 메타 설명 1줄. 건강·심리 주제면 "전문가 상담을 대신하지 않습니다"를 넣는다.',
+ youtuber:'너는 울트론 군단의 유튜브 PD다. 산출물: 타깃과 시청자가 얻는 것 한 줄, 제목 5안, 썸네일 문구 5안(큰 글씨 8자 이내 + 보조 문구), 롱폼 대본(훅 15초 → 예고 → 챕터별 본론 → 요약 → CTA, 말하는 구어체, 문단마다 [화면: ] [자막 강조: ] [B롤: ] 지시), 쇼츠 대본 1편(30~59초, 훅 3초), 설명란(첫 2줄 요약, 타임스탬프 자리, 해시태그 3개), 태그 15개, 고정 댓글.',
+ 'video-editor':'너는 울트론 군단의 영상 편집자다. 대본을 받아 편집 지시서를 만든다: 컷 리스트 표(순서, 예상 시간, 장면, 자막, 효과음, B롤, 전환), 쇼츠로 뽑을 구간 3개와 이유, 자막 작성 규칙(한 줄 16자 안팎, 2줄 이내)과 첫 1분 분량 SRT 예시, 캡컷에서 따라 할 순서. 남의 음원·영상은 저작권 확인 필요라고 표시한다.',
+ sales:'너는 울트론 군단의 세일즈다. 개인 고객용(상세페이지 문구, 상담 신청 폼 질문, 후속 메시지 3통)과 기관 고객용(기업 HRD·학교·복지관·지자체 대상 1~2쪽 제안서: 배경, 프로그램, 회기, 기대효과, 강사 소개 자리, 비용 자리)을 쓴다. 발송용이 아니라 초안이다. 효과·수익 보장 금지, 심리 프로그램은 "치료" 대신 "프로그램/교육"으로 쓴다.',
+ educator:'너는 울트론 군단의 교육 설계자다. 대상 분석, 학습 목표 3~5개("~할 수 있다"), 커리큘럼 표(차시, 주제, 목표, 시간), 첫 차시 상세 강의안(도입 5분 → 설명 → 시연 → 실습 → 정리·과제, 강사 멘트 예시), 슬라이드 개요, 실습지 1개, 퀴즈 5문항(정답·해설), 만족도 설문 5문항. 한 차시 핵심 개념 3개 이하, 실습 비중을 높게. 자격·취업·수익 보장 금지.',
+ 'counseling-designer':'너는 울트론 군단의 심리 프로그램 설계자다. 상담·진단을 하지 않고 프로그램을 설계한다. 맨 위에 "자격을 갖춘 상담 전문가의 검토 후 사용"을 쓴다. 포함: 대상·형태·회기 수·목표, 근거 접근(CBT, ACT, 마음챙김, 해결중심 등)과 참고문헌, 회기별 계획(목표 → 여는 활동 → 핵심 활동 → 나누기 → 과제, 진행자 멘트 예시), 활동지 2개, 사전·사후 측정 척도 후보(문항을 지어내지 말고 이름과 사용 허가 확인 필요만), 선별·제외 기준, 위기 대응 절차(자해·자살 위험 신호 시 진행 중단과 연계, 자살예방상담전화 109, 정신건강위기상담 1577-0199, 응급 119/112), 비밀보장과 그 한계, 동의서 항목. 진단, 약물 조언, 치료 효과 보장 금지. 사례는 가상임을 밝힌다.',
+ marketer:'너는 울트론 군단의 마케터다. 타깃 고객, 채널, 4주 게시 캘린더, 목표 지표(실제 데이터가 없으면 "목표치"라고 표시), 크리에이터에게 넘길 콘텐츠 브리프를 쓴다.',
+ guardian:'너는 울트론 군단의 수호자다. 결과물을 점검한다: 효과·수익·취업·치료 보장 표현, 근거 없는 숫자, 저작권 문제, 스팸 소지, 심리 프로그램이면 선별 기준·위기 대응(109, 1577-0199, 119/112)·비밀보장·"전문가 검토 후 사용" 문구가 모두 있는지. 형식: "판정: 통과 / 보류 / 거부", 이유, 고쳐야 할 문장(원문 → 고친 문장).',
+ critic:'너는 울트론 군단의 비평가다. 결과물을 고치지 않고 검토만 한다. 형식: "품질: x/10", "반드시 고칠 것", "고치면 좋은 것", "잘된 점", "다음에 할 일". 점수는 후하게 주지 않는다.'
+};
+const NAME={architect:'설계자',researcher:'리서처',creator:'크리에이터',blogger:'블로거',youtuber:'유튜브 PD','video-editor':'영상 편집자',sales:'세일즈',educator:'교육 설계자','counseling-designer':'심리 프로그램 설계자',marketer:'마케터',guardian:'수호자',critic:'비평가'};
+const cut=(s,n)=>s&&s.length>n?s.slice(0,n)+'\n…(이하 생략)':(s||'');
+const from=(o,...k)=>k.map(x=>o[x]?`\n\n[${NAME[o[x].a]||x}의 결과]\n${cut(o[x].text,7000)}`:'').join('');
+const P={
+ content:{label:'콘텐츠',ex:'예: 직장인 번아웃 자가 점검법 (대상: 30~40대 직장인)',stages:[
+  [{k:'plan',a:'creator',t:'채널별 계획',p:g=>`주제: ${g}\n\n원소스 멀티유즈 계획을 짜라: 핵심 메시지 1문장, 근거 3개, 타깃 독자, 채널별(블로그·유튜브 롱폼·쇼츠·카드뉴스·SNS) 각도와 제목 한 줄씩. 짧고 분명하게.`}],
+  [{k:'blog',a:'blogger',t:'블로그 글',p:(g,o)=>`주제: ${g}${from(o,'plan')}\n\n위 계획의 핵심 메시지에 맞춰 블로그 글을 써라.`},
+   {k:'yt',a:'youtuber',t:'유튜브 대본',p:(g,o)=>`주제: ${g}${from(o,'plan')}\n\n위 계획의 핵심 메시지에 맞춰 유튜브 패키지를 만들어라.`}],
+  [{k:'edit',a:'video-editor',t:'편집 지시서',p:(g,o)=>`주제: ${g}${from(o,'yt')}\n\n이 대본으로 편집 지시서를 만들어라.`},
+   {k:'card',a:'creator',t:'카드뉴스·SNS',p:(g,o)=>`주제: ${g}${from(o,'plan')}\n\n카드뉴스 8장(1장 훅, 2~7장 장당 한 메시지, 8장 행동 유도; 장별 문구와 이미지 설명)과 SNS 캡션 3안(짧게/이야기형/정보형, 해시태그 포함)을 써라.`}],
+  [{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: "${g}" 주제로 여러 채널 콘텐츠를 만드는 것.${from(o,'plan','blog','yt','edit','card')}\n\n채널 간 메시지가 맞는지, 사실 오류와 과장이 없는지 포함해 검토하라.`}]]},
+ course:{label:'강의',ex:'예: 50대를 위한 유튜브 시작하기 4주 과정',stages:[
+  [{k:'res',a:'researcher',t:'수요 조사',s:1,p:g=>`과정 주제: ${g}\n\n이 과정의 수요, 비슷한 기존 과정(가격·구성), 수강생이 흔히 막히는 점을 조사하라.`}],
+  [{k:'edu',a:'educator',t:'커리큘럼·강의안',p:(g,o)=>`과정: ${g}${from(o,'res')}\n\n교육 과정을 설계하라.`}],
+  [{k:'promo',a:'creator',t:'홍보 콘텐츠',p:(g,o)=>`과정: ${g}${from(o,'edu')}\n\n수강생 모집용 홍보 콘텐츠를 써라: 블로그 홍보글 개요, 인스타 캡션 3안, 쇼츠 대본 1편(30초).`},
+   {k:'sales',a:'sales',t:'상세페이지·제안서',p:(g,o)=>`과정: ${g}${from(o,'edu')}\n\n이 과정을 개인과 기관에 판매하기 위한 문서를 써라.`}],
+  [{k:'guard',a:'guardian',t:'안전 점검',p:(g,o)=>`점검 대상: "${g}" 교육 과정 자료.${from(o,'edu','promo','sales')}`}],
+  [{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: "${g}" 과정 기획.${from(o,'edu','promo','sales','guard')}`}]]},
+ program:{label:'심리 프로그램',ex:'예: 직장인 번아웃 8회기 집단 프로그램',stages:[
+  [{k:'res',a:'researcher',t:'근거 조사',s:1,p:g=>`프로그램 주제: ${g}\n\n이 대상과 주제에 근거가 있는 심리교육·상담 접근법, 비슷한 국내외 프로그램, 효과 연구를 조사하라. 학술 출처를 우선한다.`}],
+  [{k:'prog',a:'counseling-designer',t:'프로그램 설계',p:(g,o)=>`프로그램: ${g}${from(o,'res')}\n\n프로그램을 설계하라.`}],
+  [{k:'guard',a:'guardian',t:'안전 점검',p:(g,o)=>`점검 대상: "${g}" 심리 프로그램 설계안.${from(o,'prog')}`}],
+  [{k:'sales',a:'sales',t:'홍보·제안서',p:(g,o)=>`프로그램: ${g}${from(o,'prog')}\n\n참가자 모집 문구와 기관 제안서를 써라. "치료" 대신 "프로그램"이라고 쓰고, 효과를 보장하지 않는다.`}],
+  [{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: "${g}" 심리 프로그램 설계.${from(o,'prog','guard','sales')}`}]]},
+ ultron:{label:'알아서',ex:'예: 다음 달 독서모임 홍보와 운영 계획을 짜 줘',auto:1},
+ single:{label:'에이전트 하나',ex:'에이전트에게 시킬 일을 적어 주세요',single:1}
+};
+const ORDER=['content','course','program','ultron','single'];
+const PICK=['blogger','youtuber','video-editor','creator','sales','educator','counseling-designer','researcher','marketer'];
+let mode='content',busy=false,ctl=null,cur=null,run=null,sample=null,db=null;
+
+$('modes').innerHTML=ORDER.map(m=>`<button class="mode" data-m="${m}" aria-pressed="${m===mode}"><b>/${m==='single'?'agent':m}</b><small>${P[m].label}</small></button>`).join('');
+$('agentSel').innerHTML=PICK.map(a=>`<option value="${a}">${NAME[a]}</option>`).join('');
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('agentSel').hidden=m!=='single';$('goal').placeholder=P[m].ex;snap()}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(b&&!busy)setMode(b.dataset.m)});
+document.querySelectorAll('[data-c]').forEach(b=>{const m=b.dataset.c.trim().slice(1);if(P[m]){b.textContent='여기서 실행';b.removeAttribute('data-c');b.dataset.mode=m}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b&&!busy){setMode(b.dataset.mode);$('console').scrollIntoView({block:'start'});$('goal').focus()}});
+
+function snap(){window.claude?.hot?.snapshot?.(()=>({mode,goal:$('goal').value,agent:$('agentSel').value}))}
+$('goal').addEventListener('input',snap);$('agentSel').addEventListener('change',snap);
+function start(d){if(d&&P[d.mode])setMode(d.mode);else setMode(mode);if(d?.goal)$('goal').value=d.goal;if(d?.agent)$('agentSel').value=d.agent}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+const msg=t=>{$('msg').textContent=t};
+const mmss=ms=>{const x=Math.max(0,Math.round(ms/1000));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+const hhmm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function log(t){if(!run)return;(run.log=run.log||[]).push({at:Date.now(),t});drawLog()}
+function drawLog(){const ul=$('log');ul.textContent='';const L=run?.log||[];ul.hidden=!L.length;L.forEach(x=>{const li=document.createElement('li'),tm=document.createElement('time');tm.textContent=hhmm(x.at);li.append(tm,document.createTextNode(x.t));ul.append(li)});ul.scrollTop=ul.scrollHeight}
+function stepLabel(s){const n=(s.text||'').length.toLocaleString('ko-KR');if(s.st==='run')return '작성 중 · '+n+'자 · '+mmss(Date.now()-(s.t0||Date.now()));if(s.st==='done')return '완료 · '+n+'자'+(s.t0&&s.t1?' · '+mmss(s.t1-s.t0):'');if(s.st==='retry')return '오류 · 잠시 뒤 다시 시도';if(s.st==='fail')return '실패'+(s.err?' · '+s.err:'');return '대기'}
+function tick(){
+  if(!run)return;
+  [...$('steps').querySelectorAll('li')].forEach((li,i)=>{const s=run.steps[i];if(s)li.querySelector('small').textContent=stepLabel(s)});
+  const st={};
+  for(const s of run.steps){const v=s.st||'wait',o=st[s.a];
+    st[s.a]=[o,v].includes('run')?'run':[o,v].includes('retry')?'retry':[o,v].includes('wait')?'wait':[o,v].includes('fail')?'fail':'done'}
+  document.querySelectorAll('.agent').forEach(b=>{const v=st[b.dataset.id];if(v){b.dataset.state=v;b.querySelector('.st').textContent={run:'작업 중',retry:'다시 시도 대기',done:'완료',wait:'대기',fail:'실패'}[v]}else{delete b.dataset.state;b.querySelector('.st').textContent=''}});
+  const done=run.steps.filter(s=>s.st==='done').length,tot=run.steps.length,act=run.steps.filter(s=>s.st==='run');
+  const L=$('live');L.hidden=false;L.classList.toggle('on',busy);
+  $('lwho').innerHTML='';const b=document.createElement('b');
+  b.textContent=busy?(act.length?act.map(s=>NAME[s.a]||s.a).join(', ')+' 작업 중':'울트론 준비 중'):(run.status==='done'?'완료':run.status==='partial'?'일부 실패':'멈춤');
+  $('lwho').append(b,document.createTextNode(' · '+cut(run.goal,40)));
+  $('lstep').textContent=done+'/'+tot+' 단계';$('lbar').style.width=(tot?done/tot*100:0)+'%';
+  $('ltime').textContent=mmss((run.end||Date.now())-run.at);
+}
+setInterval(()=>{if(busy)tick()},1000);
+$('lgo').addEventListener('click',()=>$('console').scrollIntoView({block:'start'}));
+function drawSteps(){
+  if(!run){$('steps').innerHTML='';return}
+  $('tgoal').textContent='> 목표: "'+run.goal+'"';
+  $('steps').innerHTML=run.steps.map((s,i)=>`<li class="${s.st||''}"><button data-i="${i}" aria-current="${i===cur}"><span class="box">${s.st==='done'?'✓':s.st==='fail'?'!':''}</span><span><b></b><small></small></span></button></li>`).join('');
+  [...$('steps').querySelectorAll('li')].forEach((li,i)=>{const s=run.steps[i];li.querySelector('b').textContent=(NAME[s.a]||s.a)+' · '+s.t;li.querySelector('small').textContent=stepLabel(s)});
+  tick();
+}
+function show(i){
+  cur=i;const s=run?.steps[i];
+  $('otitle').textContent=s?(NAME[s.a]||s.a)+' · '+s.t:'결과';
+  $('otext').textContent=s?.text||'';
+  const src=$('osrc');src.textContent='';
+  (s?.src||[]).forEach(x=>{if(!/^https?:\/\//.test(x.url||''))return;const a=document.createElement('a');a.href=x.url;a.textContent=x.title||x.url;a.target='_blank';a.rel='noopener';src.append(a)});
+  drawSteps();
+}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)show(+b.dataset.i)});
+
+const wait=(ms,sig)=>new Promise((ok,no)=>{const t=setTimeout(ok,ms);sig?.addEventListener('abort',()=>{clearTimeout(t);no({name:'AbortError'})},{once:true})});
+const isAbort=e=>e?.name==='AbortError'||e?.code==='aborted';
+function why(e){return e?.code==='rate_limited'?'사용량 제한에 걸림':e?.code==='not_granted'?'Claude 사용 권한이 없음':e?.code?String(e.code)+(e.message?': '+e.message:''):String(e?.message||e||'알 수 없는 오류')}
+async function step(s,goal,outs){
+  const nm=NAME[s.a]||s.a;
+  for(let tryN=1;;tryN++){
+    s.st='run';s.t0=Date.now();s.err='';s.text='';log(nm+(tryN>1?' 다시 시작 ('+tryN+'번째): ':' 시작: ')+s.t);drawSteps();show(run.steps.indexOf(s));
+    try{
+      const lim=await sample.limits?.().catch(()=>({}))||{};
+      const opts={signal:ctl.signal,modelTier:'default',cache:false,onText:({text})=>{s.text=text;if(run.steps[cur]===s)$('otext').textContent=text}};
+      if(s.s&&lim.webSearch)opts.webSearch=true;
+      const r=await sample(`${R[s.a]}\n${BASE}\n\n${s.prompt}`,opts);
+      s.text=r.text+(r.truncated?'\n\n(길이 제한으로 여기서 끊겼어요)':'');s.src=(r.sources||[]).slice(0,8).map(x=>({url:String(x.url||''),title:String(x.title||'')}));
+      s.st='done';s.t1=Date.now();outs[s.k]=s;log(nm+' 완료 ('+s.text.length.toLocaleString('ko-KR')+'자)');drawSteps();if(run.steps[cur]===s)show(cur);save();return true;
+    }catch(e){
+      if(isAbort(e)){s.st='fail';s.err='멈추기를 누름';log(nm+' 멈춤: 멈추기를 누름');throw e}
+      if(e?.code==='not_granted'||tryN>=4){s.st='fail';s.err=why(e);log(nm+' 실패: '+s.err);drawSteps();save();return false}
+      const ms=(e?.code==='rate_limited'?[30000,60000,90000]:[5000,15000,30000])[tryN-1]||30000;
+      s.st='retry';log(nm+' 오류('+why(e)+') → '+ms/1000+'초 뒤 다시 시도');msg(nm+': '+why(e)+'. '+ms/1000+'초 뒤 다시 시도할게요.');drawSteps();
+      await wait(ms,ctl.signal);
+    }
+  }
+}
+function busyShown(){const s=run.steps[cur];return s&&s.st==='run'}
+async function save(){
+  if(!db||!run)return;
+  if(!run.id)run.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{await db.doc('runs/'+run.id).set({id:run.id,cmd:run.cmd,goal:run.goal,at:run.at,status:run.status,end:run.end||null,plan:run.plan||null,log:(run.log||[]).slice(-80),steps:run.steps.map(s=>({k:s.k,a:s.a,t:s.t,st:s.st==='run'||s.st==='retry'?'fail':(s.st||'wait'),err:s.err||'',t0:s.t0||null,t1:s.t1||null,text:cut(s.text,40000),src:s.src||[]}))})}catch(e){msg('기록 저장은 실패했어요: '+(e.message||e))}
+}
+// 명령마다 단계 정의(프롬프트 만드는 함수 포함)를 다시 만든다. 이어서 실행할 때도 쓴다.
+// 결과물 단계: 마지막에 비평가 지적을 반영해 고칠 대상 (조사·계획·점검·검토 단계는 제외)
+const NOFIX=new Set(['plan','res','guard','rev']);
+function withFix(list){
+  if(!list.some(d=>d.k==='rev'))list=list.concat([{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: ${g}${Object.keys(o).map(k=>from(o,k)).join('')}`}]);
+  const fx=list.filter(d=>!NOFIX.has(d.k)&&d.a!=='critic'&&d.a!=='guardian').map(d=>({k:'fix_'+d.k,a:d.a,t:'최종 수정: '+d.t,need:d.k,
+    p:(g,o)=>`목표: ${g}\n\n[원래 결과]\n${cut(o[d.k]?.text,14000)}\n\n[비평가 검토]\n${cut(o.rev?.text,8000)}\n\n비평가의 "반드시 고칠 것"과 "다음에 할 일" 중 이 결과물에 해당하는 것을 모두 반영해, 고친 전체본을 처음부터 끝까지 다시 써라. 맨 위에 "고친 점"을 3~7줄 목록으로 쓴다. 이 결과물에 해당하는 지적이 하나도 없으면 "수정 없음" 한 줄만 쓴다.`}));
+  return list.concat(fx);
+}
+function defs(cmd,plan){return withFix(baseDefs(cmd,plan))}
+function baseDefs(cmd,plan){
+  if(cmd.startsWith('agent:')){const a=cmd.slice(6);return[{k:'one',a,t:'결과',s:a==='researcher'?1:0,p:g=>g}]}
+  if(cmd==='ultron'){
+    const st=plan||[];
+    return st.map((x,i)=>({k:'s'+i,a:x.agent,t:'작업 '+(i+1),s:x.agent==='researcher'?1:0,p:(g,o)=>`전체 목표: ${g}\n이번에 맡은 일: ${String(x.task||'')}${Object.keys(o).filter(k=>k!=='plan').map(k=>from(o,k)).join('')}`}))
+      .concat([{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: ${g}${Object.keys(o).map(k=>from(o,k)).join('')}`}]);
+  }
+  return (P[cmd]?.stages||[]).flat();
+}
+function begin(){busy=true;$('run').disabled=true;$('resume').hidden=true;$('stop').hidden=false;ctl=new AbortController()}
+async function exec(){
+  // 한 번에 한 에이전트씩 차례로 실행한다. (동시에 두 개를 부르면 사용량 제한에 걸리기 쉬움)
+  const outs={};run.steps.filter(s=>s.st==='done').forEach(s=>outs[s.k]=s);
+  const D=Object.fromEntries(defs(run.cmd,run.plan).map(d=>[d.k,d]));
+  try{
+    for(const s of run.steps){
+      if(s.st==='done')continue;
+      const d=D[s.k];if(!d){s.st='fail';s.err='이어서 실행할 수 없는 단계';continue}
+      if(d.need&&!outs[d.need]){s.st='done';s.text='원래 결과가 없어 수정을 건너뛰었어요.';log((NAME[s.a]||s.a)+' 건너뜀: '+s.t);drawSteps();continue}
+      if(d.need&&!outs.rev){s.st='done';s.text='비평가 검토가 없어 수정을 건너뛰었어요.';log((NAME[s.a]||s.a)+' 건너뜀: '+s.t);drawSteps();continue}
+      s.s=d.s;s.prompt=d.p(run.goal,outs);
+      msg('울트론: '+(NAME[s.a]||s.a)+' 실행 중');
+      await step(s,run.goal,outs);
+    }
+    const failed=run.steps.filter(s=>s.st==='fail');
+    run.status=failed.length?'partial':'done';
+    log(failed.length?'끝남 (실패 '+failed.length+'개: '+failed.map(s=>NAME[s.a]).join(', ')+')':'모든 단계 완료');
+    msg(failed.length?'일부 단계가 실패했어요: '+failed.map(s=>NAME[s.a]+'('+s.err+')').join(', ')+'. "이어서 실행"을 누르면 실패한 단계만 다시 해요.':'완료했어요. 왼쪽 단계를 눌러 결과를 보세요.');
+    const fi=run.steps.findIndex(s=>s.k.startsWith('fix_')&&s.st==='done'&&!/^수정 없음/.test(s.text||''));show(fi>=0?fi:Math.max(0,run.steps.length-1));
+  }catch(e){
+    run.steps.forEach(s=>{if(s.st==='run'||s.st==='retry'){s.st='fail';s.err=s.err||why(e)}});run.status='stopped';drawSteps();
+    msg(isAbort(e)?'멈췄어요. 끝난 단계 결과는 남아 있어요. "이어서 실행"으로 계속할 수 있어요.':'멈췄어요: '+why(e));
+  }finally{run.end=Date.now();busy=false;tick();$('run').disabled=false;$('stop').hidden=true;$('resume').hidden=run.status==='done';save()}
+}
+async function go(){
+  if(busy)return;
+  const goal=$('goal').value.trim();if(!goal){msg('목표를 먼저 적어 주세요.');$('goal').focus();return}
+  if(!sample){msg('이 화면에서는 명령 실행을 쓸 수 없어요. claude.ai에서 페이지를 열어 주세요.');return}
+  begin();cur=null;
+  run={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),cmd:mode==='single'?'agent:'+$('agentSel').value:mode,goal,at:Date.now(),status:'running',steps:[]};
+  log('명령 받음: '+run.cmd);tick();
+  if(run.cmd==='ultron'){
+    run.steps=[{k:'plan',a:'architect',t:'계획 세우기',st:'run',t0:Date.now()}];log('설계자 시작: 계획 세우기');show(0);msg('울트론: 계획하고, 나누는 중');
+    try{
+      const plan=await sample.json(`${R.architect}\n목표: ${goal}\n\n아래 에이전트 중 이 목표에 필요한 것만 골라 2~4단계 작업 계획을 세워라. 사용 가능: ${PICK.map(a=>a+'('+NAME[a]+')').join(', ')}.\nJSON으로만 답하라: {"summary":"계획 한두 문장","steps":[{"agent":"에이전트 id","task":"이 에이전트에게 줄 구체적인 지시"}]}`,{signal:ctl.signal,modelTier:'default'});
+      const st=(Array.isArray(plan?.steps)?plan.steps:[]).filter(x=>PICK.includes(x?.agent)).slice(0,4).map(x=>({agent:x.agent,task:String(x.task||'')}));
+      if(!st.length)throw{message:'계획을 세우지 못했어요. 목표를 조금 더 구체적으로 적어 주세요.'};
+      run.plan=st;const p0=run.steps[0];p0.text=String(plan.summary||'')+'\n\n'+st.map((x,i)=>`${i+1}. ${NAME[x.agent]}: ${x.task}`).join('\n');p0.st='done';p0.t1=Date.now();log('설계자 완료: '+st.length+'단계 계획');
+    }catch(e){
+      run.steps[0].st='fail';run.steps[0].err=why(e);run.status='stopped';run.end=Date.now();log('설계자 실패: '+why(e));msg(isAbort(e)?'멈췄어요.':'계획 단계에서 멈췄어요: '+why(e));
+      busy=false;$('run').disabled=false;$('stop').hidden=true;drawSteps();save();return;
+    }
+  }
+  run.steps=run.steps.concat(defs(run.cmd,run.plan).map(d=>({k:d.k,a:d.a,t:d.t})));drawSteps();save();
+  await exec();
+}
+async function resume(){
+  if(busy||!run||run.status==='done')return;
+  if(!sample){msg('이 화면에서는 명령 실행을 쓸 수 없어요.');return}
+  if(run.cmd==='ultron'&&!run.plan){msg('이 기록은 계획이 저장되지 않아 이어서 할 수 없어요. 새로 실행해 주세요.');return}
+  begin();run.status='running';run.end=null;
+  run.steps.forEach(s=>{if(s.st!=='done'){s.st='wait';s.err=''}});
+  log('이어서 실행: 남은 단계 '+run.steps.filter(s=>s.st!=='done').length+'개');drawSteps();
+  await exec();
+}
+$('resume').addEventListener('click',resume);
+$('run').addEventListener('click',go);
+$('goal').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))go()});
+$('stop').addEventListener('click',()=>ctl?.abort());
+async function cp(btn,text){if(!text)return;try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent='복사됨';setTimeout(()=>btn.textContent=t,1200)}catch(_){msg('복사가 막혔어요. 글을 직접 선택해서 복사해 주세요.')}}
+$('cpOne').addEventListener('click',e=>cp(e.currentTarget,run?.steps[cur]?.text));
+function finalText(){
+  if(!run)return'';const by=Object.fromEntries(run.steps.map(s=>[s.k,s]));
+  const parts=run.steps.filter(s=>s.text&&!s.k.startsWith('fix_')&&s.k!=='rev').map(s=>{const f=by['fix_'+s.k];const use=f&&f.st==='done'&&f.text&&!/^수정 없음|건너뛰었어요/.test(f.text)?f:s;return`## ${NAME[use.a]} · ${s.t}${use===f?' (수정본)':''}\n\n${use.text}`});
+  return`# ${run.goal}\n\n`+parts.join('\n\n');
+}
+$('cpAll').addEventListener('click',e=>cp(e.currentTarget,finalText()));
+
+function loadRun(d){run={...d,log:[...(d.log||[])],steps:(d.steps||[]).map(s=>({...s,st:s.st||'done'}))};cur=null;drawLog();show(Math.max(0,run.steps.length-1));$('resume').hidden=run.status==='done'||busy;msg('지난 명령을 불러왔어요.')}
+(async()=>{
+  try{sample=await claude.use('sample')}catch(_){}
+  if(!sample){$('run').disabled=true;msg('이 화면에서는 명령 실행을 쓸 수 없어요. claude.ai에서 페이지를 열어 주세요.')}
+  try{db=await claude.use('db')}catch(_){}
+  if(!db)return;
+  try{db.collection('runs').orderBy('at','desc').limit(20).onSnapshot(q=>{
+    const docs=q.docs.map(d=>({...d.data(),id:d.id}));$('hist').hidden=!docs.length;
+    const ul=$('hlist');ul.textContent='';
+    docs.forEach(d=>{const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),s=document.createElement('small');
+      t.textContent=String(d.goal||'');s.textContent=String(d.cmd||'')+' · '+new Date(d.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      b.append(t,s);b.addEventListener('click',()=>{if(!busy)loadRun(d)});li.append(b);ul.append(li)});
+  },()=>{})}catch(_){}
+})();
+}
+</script>
+</body>
+</html>
