@@ -25,7 +25,7 @@
 | 아카데미 | 17 | counseling-designer 심리 프로그램 설계자 | 회기 구성·활동지·안전 절차 |
 
 ## 주력 작업 흐름
-- **콘텐츠** (`/content`): creator가 원소스 멀티유즈 계획 → blogger·youtuber 동시 작업 → video-editor 편집 지시서/쇼츠 → critic 검토
+- **콘텐츠** (`/content`): creator가 원소스 멀티유즈 계획 → blogger·youtuber 작업 (명령 창에서는 차례로) → video-editor 편집 지시서/쇼츠 → critic 검토
 - **교육 과정** (`/course`): researcher 수요 조사 → educator 설계 → creator·sales 홍보/제안서 → critic 검토
 - **심리 프로그램** (`/program`): researcher 근거 조사 → counseling-designer 설계 → guardian 안전 점검(필수) → critic 검토 → sales 홍보 문구
 
