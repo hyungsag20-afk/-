@@ -201,7 +201,7 @@ p{margin:0}
         <ul class="log" id="log" hidden aria-label="활동 기록"></ul>
       </div>
       <div class="out">
-        <header><b id="otitle">결과</b><div><button class="copy" id="cpOne">이 결과 복사</button><button class="copy" id="cpAll">전체 복사</button></div></header>
+        <header><b id="otitle">결과</b><div><button class="copy" id="cpOne">이 결과 복사</button><button class="copy" id="cpAll">최종본 복사</button></div></header>
         <div class="txt" id="otext" data-empty="실행하면 여기에 결과가 나와요."></div>
         <div class="src" id="osrc"></div>
       </div>
@@ -214,7 +214,7 @@ p{margin:0}
 <section class="band" >
   <div class="wrap">
     <h2>명령어 3개면 끝</h2>
-    <p class="lead">각 명령어가 어떤 에이전트를 어떤 순서로 부르는지예요. 검은 동그라미는 울트론이 자동으로 거치는 점검 단계예요.</p>
+    <p class="lead">각 명령어가 어떤 에이전트를 어떤 순서로 부르는지예요. 검은 동그라미는 울트론이 자동으로 거치는 점검 단계예요. 모든 명령은 마지막에 비평가 지적을 반영해 결과물을 한 번 더 고쳐요.</p>
     <div class="cmds" id="cmds"></div>
   </div>
 </section>
@@ -277,9 +277,9 @@ const T=[
  {t:'rare',h:'필요할 때만 부르는 팀',p:'지금 하시는 일에선 거의 안 써요. 쓰고 싶으면 이름으로 부르면 돼요.'}
 ];
 const C=[
- {c:'/content',h:'콘텐츠 한 번에',ex:'예: /content 직장인 번아웃 자가 점검법',f:[['g','메모리','지난 교훈 확인'],['','크리에이터','핵심 메시지·채널 계획'],['','블로거 → 유튜브 PD','차례로 작성'],['','영상 편집자','편집 지시서·자막·쇼츠'],['','크리에이터','카드뉴스·SNS 캡션'],['g','비평가','검토 후 전달']]},
- {c:'/course',h:'강의·교육 과정',ex:'예: /course 50대를 위한 유튜브 시작하기 4주',f:[['g','리서처','수요·경쟁 과정 조사'],['','교육 설계자','커리큘럼·강의안·실습지'],['','크리에이터 → 세일즈','홍보·상세페이지·제안서'],['g','수호자','보장성 표현·저작권 점검'],['g','비평가','검토 후 전달']]},
- {c:'/program',h:'심리 프로그램',ex:'예: /program 직장인 번아웃 8회기 집단',f:[['g','리서처','근거·참고문헌 조사'],['','심리 프로그램 설계자','회기·활동지·안전 절차'],['g','수호자','안전 점검 (필수)'],['g','비평가','검토'],['','세일즈','홍보 문구·기관 제안서']]}
+ {c:'/content',h:'콘텐츠 한 번에',ex:'예: /content 직장인 번아웃 자가 점검법',f:[['g','메모리','지난 교훈 확인'],['','크리에이터','핵심 메시지·채널 계획'],['','블로거 → 유튜브 PD','차례로 작성'],['','영상 편집자','편집 지시서·자막·쇼츠'],['','크리에이터','카드뉴스·SNS 캡션'],['g','비평가','검토'],['','각 담당','지적 반영해 최종 수정']]},
+ {c:'/course',h:'강의·교육 과정',ex:'예: /course 50대를 위한 유튜브 시작하기 4주',f:[['g','리서처','수요·경쟁 과정 조사'],['','교육 설계자','커리큘럼·강의안·실습지'],['','크리에이터 → 세일즈','홍보·상세페이지·제안서'],['g','수호자','보장성 표현·저작권 점검'],['g','비평가','검토'],['','각 담당','지적 반영해 최종 수정']]},
+ {c:'/program',h:'심리 프로그램',ex:'예: /program 직장인 번아웃 8회기 집단',f:[['g','리서처','근거·참고문헌 조사'],['','심리 프로그램 설계자','회기·활동지·안전 절차'],['g','수호자','안전 점검 (필수)'],['','세일즈','홍보 문구·기관 제안서'],['g','비평가','검토'],['','각 담당','지적 반영해 최종 수정']]}
 ];
 const F=[
  ['블로그 글 한 편만 필요해요','/content',['blogger']],
@@ -371,8 +371,8 @@ const P={
   [{k:'res',a:'researcher',t:'근거 조사',s:1,p:g=>`프로그램 주제: ${g}\n\n이 대상과 주제에 근거가 있는 심리교육·상담 접근법, 비슷한 국내외 프로그램, 효과 연구를 조사하라. 학술 출처를 우선한다.`}],
   [{k:'prog',a:'counseling-designer',t:'프로그램 설계',p:(g,o)=>`프로그램: ${g}${from(o,'res')}\n\n프로그램을 설계하라.`}],
   [{k:'guard',a:'guardian',t:'안전 점검',p:(g,o)=>`점검 대상: "${g}" 심리 프로그램 설계안.${from(o,'prog')}`}],
-  [{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: "${g}" 심리 프로그램 설계.${from(o,'prog','guard')}`},
-   {k:'sales',a:'sales',t:'홍보·제안서',p:(g,o)=>`프로그램: ${g}${from(o,'prog')}\n\n참가자 모집 문구와 기관 제안서를 써라. "치료" 대신 "프로그램"이라고 쓰고, 효과를 보장하지 않는다.`}]]},
+  [{k:'sales',a:'sales',t:'홍보·제안서',p:(g,o)=>`프로그램: ${g}${from(o,'prog')}\n\n참가자 모집 문구와 기관 제안서를 써라. "치료" 대신 "프로그램"이라고 쓰고, 효과를 보장하지 않는다.`}],
+  [{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: "${g}" 심리 프로그램 설계.${from(o,'prog','guard','sales')}`}]]},
  ultron:{label:'알아서',ex:'예: 다음 달 독서모임 홍보와 운영 계획을 짜 줘',auto:1},
  single:{label:'에이전트 하나',ex:'에이전트에게 시킬 일을 적어 주세요',single:1}
 };
@@ -462,7 +462,16 @@ async function save(){
   try{await db.doc('runs/'+run.id).set({id:run.id,cmd:run.cmd,goal:run.goal,at:run.at,status:run.status,end:run.end||null,plan:run.plan||null,log:(run.log||[]).slice(-80),steps:run.steps.map(s=>({k:s.k,a:s.a,t:s.t,st:s.st==='run'||s.st==='retry'?'fail':(s.st||'wait'),err:s.err||'',t0:s.t0||null,t1:s.t1||null,text:cut(s.text,40000),src:s.src||[]}))})}catch(e){msg('기록 저장은 실패했어요: '+(e.message||e))}
 }
 // 명령마다 단계 정의(프롬프트 만드는 함수 포함)를 다시 만든다. 이어서 실행할 때도 쓴다.
-function defs(cmd,plan){
+// 결과물 단계: 마지막에 비평가 지적을 반영해 고칠 대상 (조사·계획·점검·검토 단계는 제외)
+const NOFIX=new Set(['plan','res','guard','rev']);
+function withFix(list){
+  if(!list.some(d=>d.k==='rev'))list=list.concat([{k:'rev',a:'critic',t:'검토',p:(g,o)=>`목표: ${g}${Object.keys(o).map(k=>from(o,k)).join('')}`}]);
+  const fx=list.filter(d=>!NOFIX.has(d.k)&&d.a!=='critic'&&d.a!=='guardian').map(d=>({k:'fix_'+d.k,a:d.a,t:'최종 수정: '+d.t,need:d.k,
+    p:(g,o)=>`목표: ${g}\n\n[원래 결과]\n${cut(o[d.k]?.text,14000)}\n\n[비평가 검토]\n${cut(o.rev?.text,8000)}\n\n비평가의 "반드시 고칠 것"과 "다음에 할 일" 중 이 결과물에 해당하는 것을 모두 반영해, 고친 전체본을 처음부터 끝까지 다시 써라. 맨 위에 "고친 점"을 3~7줄 목록으로 쓴다. 이 결과물에 해당하는 지적이 하나도 없으면 "수정 없음" 한 줄만 쓴다.`}));
+  return list.concat(fx);
+}
+function defs(cmd,plan){return withFix(baseDefs(cmd,plan))}
+function baseDefs(cmd,plan){
   if(cmd.startsWith('agent:')){const a=cmd.slice(6);return[{k:'one',a,t:'결과',s:a==='researcher'?1:0,p:g=>g}]}
   if(cmd==='ultron'){
     const st=plan||[];
@@ -480,6 +489,8 @@ async function exec(){
     for(const s of run.steps){
       if(s.st==='done')continue;
       const d=D[s.k];if(!d){s.st='fail';s.err='이어서 실행할 수 없는 단계';continue}
+      if(d.need&&!outs[d.need]){s.st='done';s.text='원래 결과가 없어 수정을 건너뛰었어요.';log((NAME[s.a]||s.a)+' 건너뜀: '+s.t);drawSteps();continue}
+      if(d.need&&!outs.rev){s.st='done';s.text='비평가 검토가 없어 수정을 건너뛰었어요.';log((NAME[s.a]||s.a)+' 건너뜀: '+s.t);drawSteps();continue}
       s.s=d.s;s.prompt=d.p(run.goal,outs);
       msg('울트론: '+(NAME[s.a]||s.a)+' 실행 중');
       await step(s,run.goal,outs);
@@ -488,7 +499,7 @@ async function exec(){
     run.status=failed.length?'partial':'done';
     log(failed.length?'끝남 (실패 '+failed.length+'개: '+failed.map(s=>NAME[s.a]).join(', ')+')':'모든 단계 완료');
     msg(failed.length?'일부 단계가 실패했어요: '+failed.map(s=>NAME[s.a]+'('+s.err+')').join(', ')+'. "이어서 실행"을 누르면 실패한 단계만 다시 해요.':'완료했어요. 왼쪽 단계를 눌러 결과를 보세요.');
-    const last=run.steps.length-1;show(run.cmd.startsWith('agent:')?0:Math.max(0,last-1));
+    const fi=run.steps.findIndex(s=>s.k.startsWith('fix_')&&s.st==='done'&&!/^수정 없음/.test(s.text||''));show(fi>=0?fi:Math.max(0,run.steps.length-1));
   }catch(e){
     run.steps.forEach(s=>{if(s.st==='run'||s.st==='retry'){s.st='fail';s.err=s.err||why(e)}});run.status='stopped';drawSteps();
     msg(isAbort(e)?'멈췄어요. 끝난 단계 결과는 남아 있어요. "이어서 실행"으로 계속할 수 있어요.':'멈췄어요: '+why(e));
@@ -531,7 +542,12 @@ $('goal').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlK
 $('stop').addEventListener('click',()=>ctl?.abort());
 async function cp(btn,text){if(!text)return;try{await navigator.clipboard.writeText(text);const t=btn.textContent;btn.textContent='복사됨';setTimeout(()=>btn.textContent=t,1200)}catch(_){msg('복사가 막혔어요. 글을 직접 선택해서 복사해 주세요.')}}
 $('cpOne').addEventListener('click',e=>cp(e.currentTarget,run?.steps[cur]?.text));
-$('cpAll').addEventListener('click',e=>cp(e.currentTarget,run?`# ${run.goal}\n\n`+run.steps.filter(s=>s.text).map(s=>`## ${NAME[s.a]} · ${s.t}\n\n${s.text}`).join('\n\n'):''));
+function finalText(){
+  if(!run)return'';const by=Object.fromEntries(run.steps.map(s=>[s.k,s]));
+  const parts=run.steps.filter(s=>s.text&&!s.k.startsWith('fix_')&&s.k!=='rev').map(s=>{const f=by['fix_'+s.k];const use=f&&f.st==='done'&&f.text&&!/^수정 없음|건너뛰었어요/.test(f.text)?f:s;return`## ${NAME[use.a]} · ${s.t}${use===f?' (수정본)':''}\n\n${use.text}`});
+  return`# ${run.goal}\n\n`+parts.join('\n\n');
+}
+$('cpAll').addEventListener('click',e=>cp(e.currentTarget,finalText()));
 
 function loadRun(d){run={...d,log:[...(d.log||[])],steps:(d.steps||[]).map(s=>({...s,st:s.st||'done'}))};cur=null;drawLog();show(Math.max(0,run.steps.length-1));$('resume').hidden=run.status==='done'||busy;msg('지난 명령을 불러왔어요.')}
 (async()=>{
